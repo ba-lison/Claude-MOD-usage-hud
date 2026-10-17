@@ -3,15 +3,23 @@
 // Rodar na raiz do repositório: node docs/gerar-imagens.mjs  (Node 22.18+)
 import fs from 'node:fs'
 
-import {
-  CLAUDE_ORANGE,
-  CLAWD_LABEL,
-  CONTEXT_BLUE,
-  baseColor,
-  clawdSvg,
-  miniClawd,
-  rampColor,
-} from '../hooks/clawd.ts'
+import { registerHooks } from 'node:module'
+
+// The mod imports its own files without the extension (`./clawd`), as the engine takes them;
+// Node needs the `.ts`, so it is added here, and the mod's files load after this hook.
+registerHooks({
+  resolve(spec, context, next) {
+    try {
+      return next(spec, context)
+    } catch (err) {
+      if (spec.startsWith('.') && !/\.[a-z]+$/.test(spec)) return next(`${spec}.ts`, context)
+      throw err
+    }
+  },
+})
+
+const { CLAUDE_ORANGE, CLAWD_LABEL, CONTEXT_BLUE, baseColor, clawdSvg, miniClawd, rampColor } = await import('../hooks/clawd.ts')
+const { INK: CARD_INK, svgCard } = await import('../hooks/card.ts')
 
 const SANS = "Inter, -apple-system, 'Segoe UI', system-ui, sans-serif"
 const MONO = "'JetBrains Mono','Cascadia Code',Consolas,Menlo,monospace"
@@ -66,6 +74,18 @@ function button(x, y, label, { primary = false, w } = {}) {
 const WINDOW = { label: 'Janela 5h', base: CLAUDE_ORANGE, of100: true, lead: 'renova às 13:10', tail: [{ text: 'faltam 2h 55min', color: INK.detail }] }
 const CONTEXT = { label: 'Contexto', base: CONTEXT_BLUE, of100: false, lead: '265k de 1.0M', tail: [{ text: 'faltam ', color: INK.faded }, { text: '735k', color: INK.remaining }] }
 
+// The card's two rows drawn by hooks/card.ts itself (svgCard), as windowRow and contextRow
+// in register.tsx fill them, so the image is the card the app draws.
+function hudCard(x, y) {
+  const window = rampColor(CLAUDE_ORANGE, 42)
+  const context = rampColor(CONTEXT_BLUE, 61)
+  const rows = [
+    { id: 'pw', label: 'Janela 5h', pct: 42, figure: { text: '42%', color: window, of100: true }, lead: { text: 'renova às 13:10', color: CARD_INK.detail }, tail: [{ text: 'faltam 2h 55min', color: CARD_INK.detail }], fill: [baseColor(CLAUDE_ORANGE, 0.45), window], isHopping: false },
+    { id: 'pc', label: 'Contexto', pct: 61, figure: { text: '61%', color: context, of100: false }, lead: { text: '610k de 1.0M', color: CARD_INK.detail }, tail: [{ text: 'faltam ', color: CARD_INK.faded }, { text: '390k', color: CARD_INK.remaining }], fill: [baseColor(CONTEXT_BLUE, 0.45), context], isHopping: true },
+  ]
+  return svgCard(rows).source.replace(/^<svg xmlns="http:\/\/www.w3.org\/2000\/svg"/, `<svg x="${x}" y="${y}"`)
+}
+
 /* ---------------- preview: the HUD, with the king cycling through real poses ---------------- */
 
 function preview() {
@@ -79,8 +99,7 @@ function preview() {
     .join('')
   const card = [
     `<rect x="130.5" y="88.5" width="719" height="76" rx="10" fill="#151517" stroke="#2a2a2d"/>`,
-    gaugeRow('pw', 150, 114, { ...WINDOW, pct: 42 }),
-    gaugeRow('pc', 150, 140, { ...CONTEXT, pct: 61, lead: '610k de 1.0M', tail: [{ text: 'faltam ', color: INK.faded }, { text: '390k', color: INK.remaining }] }),
+    hudCard(150, 100),
     button(732, 125, 'Gerar handoff', { w: 104 }),
   ].join('')
   const chrome = [

@@ -6,7 +6,7 @@
 
 <p>
   <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-mod-d97757?style=for-the-badge&labelColor=151517">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-0.2.1-2a78d6?style=for-the-badge&labelColor=151517">
+  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.0-2a78d6?style=for-the-badge&labelColor=151517">
   <img alt="Idioma" src="https://img.shields.io/badge/idioma-PT--BR-e07a5f?style=for-the-badge&labelColor=151517">
   <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-a1a1a6?style=for-the-badge&labelColor=151517">
 </p>
@@ -72,6 +72,8 @@ O desenho do rei veio do mod [tripulação](https://github.com/ba-lison/tripulac
 
 - **Janela 5h**, no laranja do Claude: quanto do limite de 5 horas já foi usado, a hora em que ele renova e quanto tempo falta.
 - **Contexto**, em azul: quanto da memória da sessão está ocupado, em porcentagem e em tokens, e quanto ainda cabe.
+
+Quando um texto é mais longo, como `renova às 18/10 00:10` quando a janela só renova no dia seguinte, as colunas da direita andam para abrir espaço. Nenhum texto fica por cima de outro.
 
 As duas barras mantêm a própria cor até **75%** e só então esquentam até o vermelho em **100%**. Assim você distingue uma da outra pela cor, e o vermelho só aparece quando importa. Um **mini Clawd** anda na ponta de cada barra, com a cor daquele ponto.
 
@@ -194,9 +196,10 @@ Não. Ele só observa os eventos da sessão e nunca bloqueia uma ferramenta ou u
 |---|---|
 | `hooks/register.tsx` | Os hooks: barras, estado do Rei Clawd e handoff |
 | `hooks/clawd.ts` | O pixel art do rei, as 14 poses, o mini Clawd e as cores das barras |
+| `hooks/card.ts` | O cartão das duas barras em SVG, com as colunas que andam quando um texto não cabe |
 | `types/index.d.ts` | O contrato do estado que o HUD guarda na sessão |
 | `tests/band.test.ts` | Testes do HUD, das poses e das cores |
-| `docs/gerar-imagens.mjs` | Gera as imagens deste README a partir de `hooks/clawd.ts` |
+| `docs/gerar-imagens.mjs` | Gera as imagens deste README a partir de `hooks/clawd.ts` e `hooks/card.ts` |
 | `docs/prototipo/` | O protótipo visual, as decisões de design e o diagnóstico do handoff |
 
 ### ✅ Checklist: editar, testar e publicar

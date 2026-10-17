@@ -11,11 +11,12 @@ import {
   TRANSIENT,
   baseColor,
   clawdSvg,
-  miniClawd,
   rampColor,
   toolKind,
 } from './clawd'
 import type { ClawdKind } from './clawd'
+import { CARD, INK, svgCard } from './card'
+import type { Row, Run } from './card'
 
 const PANE = 'usage-hud-handoff'
 const FIVE_HOUR = 'five_hour'
@@ -114,109 +115,6 @@ const PREVIEW_LINES = 8
 function preview(text: string): string {
   const lines = text.trim().split('\n')
   return (lines.length > PREVIEW_LINES ? [...lines.slice(0, PREVIEW_LINES), '…'] : lines).join('\n')
-}
-
-// The card's two rows, drawn as one SVG on surfaces that take it: hairline bars with
-// a walking mini Clawd at the tip, figures, and the detail in two aligned columns.
-const CARD = {
-  width: 640,
-  height: 52,
-  row1: 16,
-  row2: 40,
-  label: 0,
-  bar: 88,
-  barWidth: 180,
-  pct: 288,
-  detail: 352,
-  tail: 466, // the detail's second column, so both rows' "faltam" line up
-} as const
-
-const INK = {
-  label: '#7c7c82',
-  of100: '#525257',
-  detail: '#85858b',
-  sep: '#3f3f44',
-  faded: '#6e6e73',
-  remaining: '#a1a1a6',
-  lime: '#a3e635',
-} as const
-
-type Run = { text: string; color: string }
-
-type Row = {
-  id: string
-  label: string
-  pct: number | null
-  // The figure: its text, color, and whether "/100%" follows it.
-  figure: { text: string; color: string; of100: boolean }
-  // The detail's first column, and its second after a separator dot.
-  lead: Run | null
-  tail: readonly Run[]
-  // The fill's two ends; the mini Clawd wears the second.
-  fill: readonly [string, string]
-  isHopping: boolean
-}
-
-// The last percent each bar was drawn at, so a new figure grows from the old one.
-const drawnAt = new Map<string, number>()
-
-function esc(text: string): string {
-  return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-}
-
-function hairline(row: Row, cy: number): string {
-  const p = Math.min(Math.max(row.pct ?? 0, 0), 100)
-  const prev = drawnAt.get(row.id) ?? 0
-  drawnAt.set(row.id, p)
-  const x = CARD.bar
-  const w = (p / 100) * CARD.barWidth
-  const w0 = (prev / 100) * CARD.barWidth
-  const ease = 'dur=".7s" fill="freeze" calcMode="spline" keyTimes="0;1" keySplines=".16 1 .3 1"'
-  const walker =
-    row.pct !== null
-      ? [
-          `<g transform="translate(${x + w} ${cy - 1})">`,
-          `<animateTransform attributeName="transform" type="translate" from="${x + w0} ${cy - 1}" to="${x + w} ${cy - 1}" ${ease}/>`,
-          miniClawd(row.fill[1], row.isHopping),
-          '</g>',
-        ].join('')
-      : ''
-  return [
-    `<linearGradient id="${row.id}-fill" x1="0" x2="1"><stop offset="0" stop-color="${row.fill[0]}"/><stop offset="1" stop-color="${row.fill[1]}"/></linearGradient>`,
-    `<rect x="${x}" y="${cy - 1}" width="${CARD.barWidth}" height="2" rx="1" fill="#ffffff" fill-opacity=".07"/>`,
-    `<rect x="${x}" y="${cy - 1}" width="${w}" height="2" rx="1" fill="url(#${row.id}-fill)">`,
-    `<animate attributeName="width" from="${w0}" to="${w}" ${ease}/></rect>`,
-    walker,
-  ].join('')
-}
-
-function texts(row: Row, cy: number): string {
-  const at = `y="${cy}" dominant-baseline="central"`
-  const figure = row.figure.of100
-    ? `<tspan fill="${row.figure.color}" font-weight="500">${esc(row.figure.text)}</tspan><tspan fill="${INK.of100}" font-size="11" dx="2">/100%</tspan>`
-    : `<tspan fill="${row.figure.color}" font-weight="500">${esc(row.figure.text)}</tspan>`
-  const tail = row.tail.map(run => `<tspan fill="${run.color}">${esc(run.text)}</tspan>`).join('')
-  return [
-    `<text x="${CARD.label}" ${at} fill="${INK.label}">${esc(row.label)}</text>`,
-    `<text x="${CARD.pct}" ${at}>${figure}</text>`,
-    row.lead ? `<text x="${CARD.detail}" ${at} fill="${row.lead.color}">${esc(row.lead.text)}</text>` : '',
-    row.tail.length > 0
-      ? `<text x="${CARD.tail - 14}" ${at} fill="${INK.sep}">·</text><text x="${CARD.tail}" ${at}>${tail}</text>`
-      : '',
-  ].join('')
-}
-
-function svgCard(rows: readonly [Row, Row]): string {
-  const [one, two] = rows
-  return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD.width}" height="${CARD.height}" viewBox="0 0 ${CARD.width} ${CARD.height}"`,
-    ` font-family="Inter, -apple-system, 'Segoe UI', system-ui, sans-serif" font-size="13" style="font-variant-numeric:tabular-nums">`,
-    hairline(one, CARD.row1),
-    texts(one, CARD.row1),
-    hairline(two, CARD.row2),
-    texts(two, CARD.row2),
-    '</svg>',
-  ].join('')
 }
 
 function formatTokens(tokens: number): string {
@@ -678,6 +576,7 @@ export const register: Register = on => {
     if (Svg) {
       const rows = [windowRow(reading, at), contextRow(reading, isWarning || isWorking)] as const
       const alt = `Janela 5h ${five ?? '–'}%, contexto ${context ?? '–'}%`
+      const card = svgCard(rows)
       return (
         <Box flexDirection="column" gap={1}>
           <Box flexDirection="row" alignItems="center" gap={1}>
@@ -699,7 +598,7 @@ export const register: Register = on => {
               borderColor={CARD_BORDER}
               paddingX={1}
             >
-              <Svg source={svgCard(rows)} alt={alt} width={CARD.width} height={CARD.height} isInteractive />
+              <Svg source={card.source} alt={alt} width={card.width} height={CARD.height} isInteractive />
               <Box flexGrow={1} flexShrink={0} marginLeft={1} flexDirection="row" justifyContent="flex-end" gap={1}>
                 {compactButton}
                 {handoffButton}
