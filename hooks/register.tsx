@@ -474,6 +474,15 @@ export const register: Register = on => {
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
 
+    // What the plugins beneath draw (the Tripulação's band) goes under the hud, so neither hides the other.
+    const beneath = await Promise.resolve(next(e)).catch(() => null)
+    const stack = (own: RenderChildren) => (
+      <Box flexDirection="column">
+        {own}
+        {beneath}
+      </Box>
+    )
+
     const elements = $.ui.resolve(e)
     const { Box, Button, Code, Text } = elements
     const Svg = e.surface !== 'terminal' && 'Svg' in elements ? elements.Svg : undefined
@@ -577,7 +586,7 @@ export const register: Register = on => {
       const rows = [windowRow(reading, at), contextRow(reading, isWarning || isWorking)] as const
       const alt = `Janela 5h ${five ?? '–'}%, contexto ${context ?? '–'}%`
       const card = svgCard(rows)
-      return (
+      return stack(
         <Box flexDirection="column" gap={1}>
           <Box flexDirection="row" alignItems="center" gap={1}>
             <Svg
@@ -669,7 +678,7 @@ export const register: Register = on => {
       )
     }
 
-    return (
+    return stack(
       <Box flexDirection="column" paddingX={1}>
         <Text color="#d97757">♛ Rei Clawd · {CLAWD_LABEL[king.kind]}</Text>
         {row('Janela 5h', five, rampColor(CLAUDE_ORANGE, five), fiveHourLine(reading, at))}

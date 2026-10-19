@@ -49,6 +49,20 @@ test('the band yields to a survey', async ($, on) => {
   await ui.unmount()
 })
 
+test('the band keeps what the plugins beneath draw, under the hud', async ($, on) => {
+  on('ui.render', { component: 'AbovePrompt' }, ($, e) => {
+    const { Text } = $.ui.resolve(e)
+    return Text({ children: 'crew band' })
+  })
+
+  for (const surface of ['terminal', 'desktop'] as const) {
+    const ui = await $.ui.mount({ ...BAND, surface })
+    expect(await ui.find({ type: 'Button', key: 'Gerar handoff' })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /crew band/ })).toBeDefined()
+    await ui.unmount()
+  }
+})
+
 test('the desktop draws the bars as animated SVG and the terminal as text', async $ => {
   const desktop = await $.ui.mount({ ...BAND, surface: 'desktop' })
   expect(await desktop.find({ type: 'Svg' })).toBeDefined()
