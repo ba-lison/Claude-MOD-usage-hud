@@ -1,263 +1,85 @@
-<div align="center">
+![usage-hud · Uso, contexto e continuidade no Claude Code](assets/readme/capa-readme.png)
 
-# usage-hud
+<h1 align="center">usage-hud</h1>
 
-### Veja o que o Claude está fazendo, quanto ainda cabe na sessão, e recomece com o contexto limpo em um clique.
+<p align="center">Uso, contexto e continuidade para sessões do Claude Code.</p>
 
-<p>
-  <img alt="Claude Code" src="https://img.shields.io/badge/Claude%20Code-mod-d97757?style=for-the-badge&labelColor=151517">
-  <img alt="Versão" src="https://img.shields.io/badge/vers%C3%A3o-1.0.1-2a78d6?style=for-the-badge&labelColor=151517">
-  <img alt="Idioma" src="https://img.shields.io/badge/idioma-PT--BR-e07a5f?style=for-the-badge&labelColor=151517">
-  <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-a1a1a6?style=for-the-badge&labelColor=151517">
+<p align="center">
+  <img alt="formato: mod" src="https://img.shields.io/badge/formato-mod-4C6972?style=flat-square&amp;labelColor=202725">
+  <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-5C6554?style=flat-square&amp;labelColor=202725">
+  <a href="https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/LICENSE"><img alt="licença: MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-5C6554?style=flat-square&amp;labelColor=202725"></a>
 </p>
 
-<img src="assets/hud.svg" alt="O usage-hud acima do campo de mensagem: o Rei Clawd mudando de pose à esquerda, a Janela 5h em 42%, o Contexto em 61% e o botão Gerar handoff" width="880">
+<p align="center">
+  <a href="#começar-a-usar">Começar a usar</a> &nbsp; / &nbsp;
+  <a href="#demonstração-e-recursos">Ver recursos</a> &nbsp; / &nbsp;
+  <a href="#documentação-e-ajuda">Documentação</a>
+</p>
 
-<br>
+---
 
-**👑 Rei Clawd · ⏱️ Janela de 5h · 🧠 Contexto · 📋 Handoff**
+## Sobre o projeto
 
-</div>
+O **usage-hud** é um mod do Claude Code que reúne, acima do campo de mensagem, três sinais úteis durante uma tarefa longa: o que a sessão está fazendo, quanto da janela de uso foi consumido e quanto do contexto está ocupado. Quando chega a hora de trocar de conversa, ele também prepara um handoff em arquivo para você retomar o trabalho.
 
-<br>
+O Rei Clawd muda de pose conforme os eventos da sessão. As barras acompanham os dados de uso e contexto fornecidos pelo Claude Code. O handoff reúne o estado do trabalho em um resumo para a próxima conversa.
 
-## Por que usar
+## Demonstração e recursos
 
-Numa tarefa longa, três coisas costumam pegar você de surpresa: o contexto acaba, o limite de uso chega, ou você não sabe se o Claude está trabalhando, pensando ou parado esperando você.
+As imagens são ilustrações da interface com valores de exemplo, não capturas de uma sessão ativa.
 
-O **usage-hud** fica logo acima de onde você digita e resolve as três:
+![HUD com status da sessão e barras de uso](assets/readme/demo-hud.svg)
 
-- O **Rei Clawd** mostra, pela pose, o que o Claude está fazendo agora.
-- As **barras** mostram quanto da janela de 5 horas e do contexto já foi usado, e esquentam até o vermelho quando está acabando.
-- O **handoff** salva um resumo da sessão em arquivo, limpa a conversa e deixa tudo pronto para continuar.
+### Status, janela e contexto
 
-<br>
+O Rei Clawd usa poses para indicar estados como leitura, edição, terminal, espera e conclusão. A barra **Janela 5h** mostra o consumo e o horário de renovação quando esses dados estão disponíveis. **Contexto** mostra a ocupação observada em tokens e porcentagem. O ambiente só informa o uso da janela depois da primeira resposta; até lá, o HUD sinaliza que está aguardando esse dado.
 
-## 👑 Rei Clawd
+![Variação das barras conforme o consumo aumenta](assets/readme/demo-barras.svg)
 
-Um rei em pixel art fica à esquerda do HUD. A pose dele não é decoração: cada uma vem de um evento real da sessão, então ela mostra o que o agente está fazendo de fato.
+A interface também funciona no terminal, em formato textual. No app desktop, aparece como cartão; em ambos os casos as informações vêm dos eventos da sessão.
 
-<div align="center">
-  <img src="assets/poses.svg" alt="As 14 poses do Rei Clawd, cada uma com o evento do Claude Code que a liga" width="880">
-</div>
+### Handoff para outra conversa
 
-| Pose | O que o Claude está fazendo | Evento |
-|---|---|---|
-| Parado | Nada, esperando você escrever | `session.start`, ou fim do turno sem nada rodando |
-| Pensando | Gerando a resposta | `turn.start`, `turn.step` |
-| Lendo | Lendo ou procurando arquivos | `tool.call`: Read, Grep, Glob |
-| Editando | Mexendo em código ou arquivos | `tool.call`: Edit, Write, NotebookEdit |
-| No terminal | Rodando comandos | `tool.call`: Bash, PowerShell |
-| Na web | Pesquisando ou abrindo páginas | `tool.call`: WebSearch, WebFetch, navegador |
-| Orquestrando | Lançou subagents e coordena dentro da resposta | `tool.call`: Agent |
-| Trabalhando | Usando qualquer outra ferramenta (MCP, skills…) | `tool.call` |
-| Esperando você | Fez uma pergunta ou mostrou um plano | `tool.call`: AskUserQuestion, ExitPlanMode |
-| Aguardando | Já respondeu, mas há tarefas rodando em segundo plano | `turn.complete` com agentes ainda `running` |
-| Compactando | Resumindo a conversa | `session.compact` |
-| Concluído | Terminou a resposta | `turn.complete`, `reason: 'answer'` |
-| Interrompido | Você apertou Esc | `turn.complete`, `reason: 'aborted'` |
-| Erro | Erro da API ou recusa | `turn.complete`, `reason: 'error'` ou `'refusal'` |
+![Prévia ilustrativa do handoff salvo e das opções de continuidade](assets/readme/demo-handoff-pronto.svg)
 
-Concluído, Interrompido e Erro duram 5 segundos e depois ele volta para Parado, ou para Aguardando se ainda houver algo rodando. Só a sessão principal muda a pose: o que os subagents fazem por dentro não interfere.
+**Gerar handoff** pede ao modelo um resumo curto com objetivo, estado, decisões, arquivos relevantes, bloqueios e próximo passo. O resultado fica em `.claude/handoff/latest.md`, com uma cópia datada, e pode ser copiado para a área de transferência. **Limpar e continuar** usa `/clear` na sessão atual e prepara a instrução de leitura; em uma sessão nova, o mod oferece retomar um handoff recente. A sugestão aparece uma vez a partir de 50% de contexto; acima de 73% há também a opção de compactar a sessão.
 
-O desenho do rei veio do mod [tripulação](https://github.com/ba-lison/tripulacao), mas o usage-hud não depende dele: o pixel art está copiado em `hooks/clawd.ts`.
+## Começar a usar
 
-<br>
+Use um ambiente Claude Code que ofereça a API de mods importada pelo plugin. A instalação começa no terminal, com o comando:
 
-## ⏱️ Janela de 5h e 🧠 Contexto
+~~~text
+/plugin install usage-hud --marketplace ba-lison/Claude-MOD-usage-hud
+~~~
 
-<div align="center">
-  <img src="assets/barras.svg" alt="As barras em 30, 75, 90 e 100%: a Janela 5h em laranja e o Contexto em azul, as duas esquentando até o vermelho" width="880">
-</div>
+Confirme a adição do marketplace com `y`, aceite o escopo `user` e abra uma sessão nova para carregar o mod. O comando `/plugin install` não está disponível na aba Code do app; depois de instalado pelo terminal, o HUD aparece no app desktop. A janela de cinco horas só ganha valor depois da primeira resposta da sessão.
 
-- **Janela 5h**, no laranja do Claude: quanto do limite de 5 horas já foi usado, a hora em que ele renova e quanto tempo falta.
-- **Contexto**, em azul: quanto da memória da sessão está ocupado, em porcentagem e em tokens, e quanto ainda cabe.
+Para continuar em outra conversa, gere o handoff e confira o arquivo antes de confiar nele. O resumo é automático e pode omitir informação. Se escolher **Limpar e continuar**, envie a instrução preparada; se abrir uma sessão separada, use **Retomar** quando a oferta aparecer.
 
-Quando um texto é mais longo, como `renova às 18/10 00:10` quando a janela só renova no dia seguinte, as colunas da direita andam para abrir espaço. Nenhum texto fica por cima de outro.
+## Documentação e ajuda
 
-As duas barras mantêm a própria cor até **75%** e só então esquentam até o vermelho em **100%**. Assim você distingue uma da outra pela cor, e o vermelho só aparece quando importa. Um **mini Clawd** anda na ponta de cada barra, com a cor daquele ponto.
+- [Decisões de interface](https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/docs/prototipo/DECISOES.md)
+- [Diagnóstico e fluxo do handoff](https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/docs/prototipo/HANDOFF-V2.md)
+- [Poses do Rei Clawd](https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/assets/poses.svg)
+- [Código do registro e texto do handoff](https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/hooks/register.tsx)
 
-<br>
+Para tirar dúvidas ou relatar um problema, [abra uma issue](https://github.com/ba-lison/Claude-MOD-usage-hud/issues).
 
-## 📋 Handoff
+## Autoria e licença
 
-<div align="center">
-  <img src="assets/handoff-pronto.svg" alt="O handoff pronto, salvo em .claude/handoff/latest.md, com os botões Copiar, Abrir, Limpar e continuar e Fechar, e a oferta de Retomar numa sessão nova" width="880">
-</div>
+Desenvolvido por [Alison Cruz](https://github.com/ba-lison) · **BALISON**.
 
-O botão **Gerar handoff** escreve um resumo da sessão para você continuar numa conversa nova sem perder nada. O formato é enxuto (cerca de 600 tokens), inspirado em micro-handoffs:
+Distribuído sob a [licença MIT](https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/LICENSE).
 
-- **Objetivo** e **estado**, com a branch e o último commit
-- Até 5 **decisões**, com o motivo e o que foi descartado
-- Até 10 **arquivos**, cada um com uma linha
-- **Bloqueios e pendências**, **preferências** e o **próximo passo**
+---
 
-Quando fica pronto:
-
-1. O handoff é **salvo em `.claude/handoff/latest.md`**, com uma cópia datada ao lado. Nada se perde se a cópia para a área de transferência falhar.
-2. Ele é **copiado** já com a instrução de leitura na frente, então colar basta.
-3. O HUD mostra **quanto custou**, quanto veio do cache e avisa se o cache estava frio.
-4. **Limpar e continuar** roda `/clear` nesta mesma sessão e deixa no campo o pedido para ler o handoff. A conversa recomeça pequena, sem colar o texto inteiro.
-
-> [!NOTE]
-> O `/clear` zera o contexto, mas mantém a sessão: os mesmos mods, o mesmo modelo e a mesma pasta. Se você reinstalou ou mudou um mod, abra uma sessão nova de verdade (o **+**) e use **Retomar**.
-
-Numa sessão nova, se existe um handoff das últimas 24 horas, o HUD oferece **Retomar**.
-
-Quando o contexto chega a **50%**, o HUD sugere uma vez gerar o handoff, enquanto ele ainda sai pequeno e barato. Se você clicar em **Agora não** ou gerar um handoff, a sugestão não volta mais na sessão.
-
-Acima de 73% de contexto aparece também o botão **Compactar**. Ele resume a sessão no mesmo formato sem sair dela, usando a compactação nativa do Claude Code.
-
-> [!TIP]
-> O handoff sai mais barato com o cache quente. Gere logo depois de uma resposta, e não depois de muito tempo parado ou de trocar de modelo: nesses casos o Claude paga a conversa inteira de novo.
-
-O handoff também foi feito para não travar:
-
-- Se algo der errado, ou se demorar mais de 3 minutos, o botão volta sozinho e diz o motivo.
-- Clicar duas vezes não gera dois handoffs.
-- Se o contexto passou de 97% e o handoff não cabe mais, o HUD indica **Compactar** no lugar.
-
-<br>
-
-## 💻 Funciona no app e no terminal
-
-No **app desktop** (aba Code), o HUD é um cartão com o Rei Clawd animado e as barras. No **terminal**, ele vira texto: o status do rei numa linha e as duas barras abaixo, com os mesmos botões.
-
-<div align="center">
-  <img src="assets/terminal-texto.svg" alt="O usage-hud no terminal: o status do Rei Clawd e as duas barras em texto" width="880">
-</div>
-
-<br>
-
-## Instalação
-
-Abra o Claude Code **no terminal** (`claude`) e digite:
-
-```
-/plugin install usage-hud --marketplace ba-lison/usage-hud
-```
-
-1. Responda **`y`** para adicionar o marketplace.
-2. Dê **Enter** no escopo **user**, para valer em todas as sessões.
-3. **Abra uma sessão nova.** Um mod instalado no meio da sessão só aparece na próxima.
-
-> [!NOTE]
-> O comando `/plugin install` só funciona no terminal. Na aba Code do app ele não está disponível, mas o HUD instalado pelo terminal aparece lá normalmente.
-
-<br>
-
-## Atualizar
-
-```
-/plugin marketplace update balison-mods
-```
-
-Depois, abra uma sessão nova.
-
-<br>
-
-## Perguntas frequentes
-
-<details>
-<summary><b>Por que a Janela 5h mostra "aguardando a primeira resposta"?</b></summary>
-<br>
-O uso da janela só é informado depois que o Claude responde pela primeira vez na sessão. Mande qualquer mensagem e o número aparece.
-</details>
-
-<details>
-<summary><b>Devo commitar a pasta <code>.claude/handoff/</code>?</b></summary>
-<br>
-Não precisa. Ela guarda os handoffs da sua máquina. Se preferir mantê-la fora do git, adicione <code>.claude/handoff/</code> ao <code>.gitignore</code> do projeto.
-</details>
-
-<details>
-<summary><b>O "Limpar e continuar" não limpou a conversa.</b></summary>
-<br>
-Se o Claude Code não deixar o mod rodar o <code>/clear</code>, o HUD avisa e deixa o pedido no campo de mensagem. Rode <code>/clear</code> e envie o texto que ficou lá.
-</details>
-
-<details>
-<summary><b>O handoff pode ser em outro idioma ou ter outras seções?</b></summary>
-<br>
-Sim. O pedido fica em <code>HANDOFF_PROMPT</code>, no arquivo <code>hooks/register.tsx</code>. Troque o texto pelo idioma e pelas seções que preferir.
-</details>
-
-<details>
-<summary><b>O Rei Clawd atrapalha o Claude?</b></summary>
-<br>
-Não. Ele só observa os eventos da sessão e nunca bloqueia uma ferramenta ou um turno: se algo falhar no desenho dele, o Claude segue normalmente. O HUD inteiro também sai da frente quando o Claude Code precisa do espaço, como numa pesquisa de satisfação.
-</details>
-
-<br>
-
-## Para desenvolver
-
-| Arquivo | O que tem |
-|---|---|
-| `hooks/register.tsx` | Os hooks: barras, estado do Rei Clawd e handoff |
-| `hooks/clawd.ts` | O pixel art do rei, as 14 poses, o mini Clawd e as cores das barras |
-| `hooks/card.ts` | O cartão das duas barras em SVG, com as colunas que andam quando um texto não cabe |
-| `types/index.d.ts` | O contrato do estado que o HUD guarda na sessão |
-| `tests/band.test.ts` | Testes do HUD, das poses e das cores |
-| `docs/gerar-imagens.mjs` | Gera as imagens deste README a partir de `hooks/clawd.ts` e `hooks/card.ts` |
-| `docs/prototipo/` | O protótipo visual, as decisões de design e o diagnóstico do handoff |
-
-### ✅ Checklist: editar, testar e publicar
-
-Toda mudança é testada localmente antes de ir para o GitHub.
-
-1. Edite os arquivos nesta pasta.
-2. Valide e teste:
-
-   ```bash
-   claude plugin validate .
-   ```
-
-   ```bash
-   claude plugin test .
-   ```
-
-3. Se mudou o visual, gere as imagens do README de novo:
-
-   ```bash
-   node docs/gerar-imagens.mjs
-   ```
-
-4. Instale a partir desta pasta para testar de verdade:
-
-   ```bash
-   claude plugin marketplace remove balison-mods
-   ```
-
-   ```bash
-   claude plugin install usage-hud --marketplace "E:\Users\aliso\Documents\.Projetos\usage-hud" -y
-   ```
-
-   Abra uma sessão nova e confira.
-
-5. Funcionou? Suba `version` em `.claude-plugin/plugin.json` (só quando o código muda), faça o commit e o `git push`.
-6. Volte a instalar pelo GitHub:
-
-   ```bash
-   claude plugin marketplace remove balison-mods
-   ```
-
-   ```bash
-   claude plugin install usage-hud --marketplace ba-lison/usage-hud -y
-   ```
-
-7. Confira com `git status` que não sobrou nada fora do commit e que a branch está igual à `origin/main`.
-
-Não copie esta pasta para `~/.claude/skills` nem crie atalho ou junction: o mod carregaria duas vezes ou falharia com "Path escapes plugin directory".
-
-<br>
-
-## Licença
-
-[MIT](LICENSE) © Alison Cruz
-
-<br>
-
-<div align="center">
-<sub>Feito por <a href="https://github.com/ba-lison">Alison Cruz</a></sub>
-</div>
+<p align="center">
+  <a href="https://github.com/ba-lison">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/assinatura-grafite.svg">
+      <img src="assets/readme/assinatura-papel.svg" alt="Alison · BALISON" width="280" height="28">
+    </picture>
+  </a>
+  <br>
+  <sub>Tecnologia com traço humano.</sub>
+</p>
