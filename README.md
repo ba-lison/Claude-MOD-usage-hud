@@ -1,13 +1,18 @@
-![usage-hud · Uso, contexto e continuidade no Claude Code](assets/readme/capa-readme.png)
+<picture>
+  <source media="(max-width: 599px) and (prefers-color-scheme: dark)" srcset="assets/readme/capa-celular-escuro.png">
+  <source media="(max-width: 599px)" srcset="assets/readme/capa-celular-claro.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/readme/capa-escuro.png">
+  <img src="assets/readme/capa-claro.png" alt="usage-hud · Retome a tarefa em outra conversa. Uma pessoa leva o resumo do trabalho de uma conversa para outra." width="1280">
+</picture>
 
 <h1 align="center">usage-hud</h1>
 
-<p align="center">Uso, contexto e continuidade para sessões do Claude Code.</p>
+<p align="center">Acompanhe a sessão no Claude Code e salve um resumo para continuar em outra conversa.</p>
 
 <p align="center">
-  <img alt="formato: mod" src="https://img.shields.io/badge/formato-mod-4C6972?style=flat-square&amp;labelColor=202725">
-  <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-5C6554?style=flat-square&amp;labelColor=202725">
-  <a href="https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/LICENSE"><img alt="licença: MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-5C6554?style=flat-square&amp;labelColor=202725"></a>
+  <img alt="formato: mod" src="https://img.shields.io/badge/formato-mod-2347B0?style=flat-square">
+  <img alt="idioma: pt-BR" src="https://img.shields.io/badge/idioma-pt--BR-525A68?style=flat-square">
+  <a href="LICENSE"><img alt="licença: MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-525A68?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -69,15 +74,15 @@ Para tirar dúvidas ou relatar um problema, [abra uma issue](https://github.com/
 
 Desenvolvido por [Alison Cruz](https://github.com/ba-lison) · **BALISON**.
 
-Distribuído sob a [licença MIT](https://github.com/ba-lison/Claude-MOD-usage-hud/blob/main/LICENSE).
+Distribuído sob a [licença MIT](LICENSE).
 
 ---
 
 <p align="center">
   <a href="https://github.com/ba-lison">
     <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/assinatura-grafite.svg">
-      <img src="assets/readme/assinatura-papel.svg" alt="Alison · BALISON" width="280" height="28">
+      <source media="(prefers-color-scheme: dark)" srcset="assets/readme/assinatura-escuro.svg">
+      <img src="assets/readme/assinatura-claro.svg" alt="Alison · BALISON" width="110">
     </picture>
   </a>
   <br>
