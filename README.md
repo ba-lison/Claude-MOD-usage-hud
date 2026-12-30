@@ -2,7 +2,7 @@
   <source media="(max-width: 599px) and (prefers-color-scheme: dark)" srcset="assets/readme/capa-celular-escuro.png">
   <source media="(max-width: 599px)" srcset="assets/readme/capa-celular-claro.png">
   <source media="(prefers-color-scheme: dark)" srcset="assets/readme/capa-escuro.png">
-  <img src="assets/readme/capa-claro.png" alt="usage-hud · Retome a tarefa em outra conversa. Uma pessoa leva o resumo do trabalho de uma conversa para outra." width="1280">
+  <img src="assets/readme/capa-claro.png" alt="usage-hud · Retome a tarefa no Claude Code. O Rei Clawd lê o resumo ao lado do terminal com as barras de uso." width="1280">
 </picture>
 
 <h1 align="center">usage-hud</h1>
